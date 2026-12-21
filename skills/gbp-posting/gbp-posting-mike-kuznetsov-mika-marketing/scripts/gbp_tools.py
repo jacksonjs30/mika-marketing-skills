@@ -421,6 +421,10 @@ def cmd_check(a):
     emoji = re.findall(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]", text)
     if len(emoji) > a.max_emoji:
         notes.append(f"эмодзи: {len(emoji)} — многовато (до {a.max_emoji})")
+    elif len(emoji) < 2:
+        notes.append(f"эмодзи: {len(emoji)} — можно добавить 1–2 по теме")
+    if "—" in text:
+        issues.append(f"длинное тире «—» ({text.count('—')} шт.) — замени на короткое «–»")
     low = text.lower()
     found = [c for c in CLICHES if c in low]
     if found:
@@ -551,7 +555,7 @@ def main():
     s.add_argument("--extra", default="", help="доп. ключи через запятую")
     s.add_argument("--min", type=int, default=1000)
     s.add_argument("--max", type=int, default=1300)
-    s.add_argument("--max-emoji", type=int, default=8)
+    s.add_argument("--max-emoji", type=int, default=5)
     s.set_defaults(func=cmd_check)
 
     s = sub.add_parser("filename", help="имя файла картинки")
