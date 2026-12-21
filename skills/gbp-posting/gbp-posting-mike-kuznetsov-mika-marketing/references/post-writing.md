@@ -50,7 +50,7 @@
 - Ограничения из «Заметки» проекта (например, у PRO-FIX: «lowest prices», «100% guaranteed», «any repair in one visit»).
 
 ### 4. Кнопка и ссылка → колонки M, N
-Кнопки чередуются: Learn more → URL из N (страница услуги или города, для лендинга — сам лендинг) с UTM-меткой `utm_source=map&utm_medium=organic&utm_campaign=gbp_post`; Call now → без ссылки. Сайта нет совсем — Call now.
+Кнопки чередуются: Learn more → URL из N с UTM-меткой `utm_source=map&utm_medium=organic&utm_campaign=gbp_post`; Call now → без ссылки. URL — **только страница услуги этого поста**: не контакты, не главная, не блог. Под услугу нет своей страницы — страница для локального бизнеса (например, `/local_business/`); сайт — один лендинг — сам лендинг. В профиле нет «Call now» — «Book» на ту же страницу услуги, CTA «Tap "Book"…». Сайта нет совсем — Call now.
 
 ## Уникальность
 
