@@ -64,7 +64,7 @@ python3 -I <skill>/scripts/gbp_tools.py tiers --keywords keywords.csv --hf 10 --
 
 ```bash
 python3 -I <skill>/scripts/gbp_tools.py plan --keywords tiers.csv --start 2026-12-21 --month 1 \
-  --per-week 5 --time 09:00 --history history.txt \
+  --per-week 5 --time 09:00 --history history.txt --city "Київ" --city-always \
   --areas "Hollywood;Hallandale Beach;Aventura" --week-offset 0 --format json > plan.json
 ```
 
@@ -72,6 +72,7 @@ python3 -I <skill>/scripts/gbp_tools.py plan --keywords tiers.csv --start 2026-1
 - `--month` — месяц цикла (1, 2, 3). Микс по умолчанию: 1 → ВЧ 100%; 2 → СЧ 60% + ВЧ 40%; 3 → НЧ 40% + СЧ 30% + ВЧ 30%. Свой микс: `--mix "СЧ:50,ВЧ:50"`.
 - `--week-offset` — сколько недель цикла уже прошло (для месяца 2 → 4, для месяца 3 → 8), чтобы недели нумеровались подряд.
 - `--areas` — гео для чередования, задавай всегда. США: соседние города зоны обслуживания (из «Города для продвижения», «Города», описания профиля), например Katy; Sugar Land; Richmond или Boca Raton; Fort Lauderdale; Aventura. Киев и другие города: 5–8 районов рядом с точкой на карте (по адресу из профиля), например для Подола — Поділ; Оболонь; Шевченківський район; Лук'янівка; Татарка; Печерськ. Список покажи пользователю при настройке один раз и запиши в настройки.
+- `--city` — главный город: он всегда будет в имени файла и в заголовке картинки. Для Киева и других городов, где `--areas` — районы, добавь `--city-always` (получится `kosmetoloh-kyiv-obolon-post.jpg`). Для США, где `--areas` — соседние города, `--city` не нужен: гео поста и есть город (`refrigerator-repair-katy-post.jpg`).
 - `--history` — чтобы в новом месяце ключи ротировались дальше, а не начинались заново.
 - Скрипт сам следит: один главный ключ не чаще раза в неделю, не два раза подряд, не в тот же день недели, что в прошлый раз; слова замера и частотные идут первыми; кнопки чередуются Learn more / Call now; имена файлов `ключ-город-post.jpg` латиницей.
 
@@ -153,7 +154,7 @@ python3 -I <skill>/scripts/gbp_tools.py plan --keywords tiers.csv --start 2026-1
 | T | Статус | см. ниже |
 | U | Заметки / ссылка на пост | |
 
-Статусы (выпадающий список в T): **План → Текст готов → Картинка готова → Заполнено — ждёт ОК → Запланировано / Опубликовано**, плюс «Отклонено Google» и «Пропущено».
+Статусы (выпадающий список в T): **План → Текст готов → Картинка готова → Заполнено — ждёт ОК → Запланировано / Опубликовано**, плюс «Нет картинки» (пост заполнен, но без картинки — не публикуется), «Отклонено Google» и «Пропущено».
 
 ### Создание вкладок (один раз)
 
@@ -165,7 +166,7 @@ python3 -I <skill>/scripts/gbp_tools.py plan --keywords tiers.csv --start 2026-1
 {"setDataValidation": {"range": {"sheetId": <id>, "startRowIndex": 1, "endRowIndex": 1000, "startColumnIndex": 19, "endColumnIndex": 20},
   "rule": {"condition": {"type": "ONE_OF_LIST", "values": [
     {"userEnteredValue": "План"}, {"userEnteredValue": "Текст готов"}, {"userEnteredValue": "Картинка готова"},
-    {"userEnteredValue": "Заполнено — ждёт ОК"}, {"userEnteredValue": "Запланировано"}, {"userEnteredValue": "Опубликовано"},
+    {"userEnteredValue": "Заполнено — ждёт ОК"}, {"userEnteredValue": "Нет картинки"}, {"userEnteredValue": "Запланировано"}, {"userEnteredValue": "Опубликовано"},
     {"userEnteredValue": "Отклонено Google"}, {"userEnteredValue": "Пропущено"}]},
     "strict": false, "showCustomUi": true}}}
 ```

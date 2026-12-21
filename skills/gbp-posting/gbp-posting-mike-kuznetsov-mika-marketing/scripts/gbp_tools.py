@@ -93,12 +93,14 @@ def slugify(text: str, lang: str = "auto") -> str:
 
 
 def make_filename(keyword: str, city: str = "", suffix: str = "post", ext: str = "jpg",
-                  lang: str = "auto", n: int = 0) -> str:
+                  lang: str = "auto", n: int = 0, geo: str = "") -> str:
+    """ключ + город (обязательно) + гео поста (район/соседний город), латиницей."""
     base = slugify(keyword, lang)
-    if city:
-        c = slugify(city, lang)
-        if c and c not in base:
-            base = f"{base}-{c}"
+    for part in (city, geo):
+        if part:
+            c = slugify(part, lang)
+            if c and c not in base:
+                base = f"{base}-{c}"
     if suffix:
         base = f"{base}-{suffix}"
     if n and n > 1:
@@ -319,9 +321,15 @@ def cmd_plan(a):
                 area_last[geo] = slot_no
 
             button = "Learn more" if slot_no % 2 == 0 else "Call now"
-            fname = make_filename(pick["keyword"], geo, lang=a.lang)
-            # заголовок на картинке: ключ + гео этого поста (гео чередуется и на картинке, и в тексте)
-            title = pick["keyword"] if (not geo or norm(geo) in k) else f"{pick['keyword']} {geo}"
+            # город обязателен (в США гео поста — это и есть город); район Киева идёт после города
+            fname = make_filename(pick["keyword"], a.city if not geo or a.city_always else "", lang=a.lang, geo=geo)
+            # заголовок на картинке: ключ + город + гео этого поста (гео чередуется и на картинке, и в тексте)
+            parts = [pick["keyword"]]
+            if a.city and norm(a.city) not in k and (a.city_always or not geo):
+                parts.append(a.city)
+            if geo and norm(geo) not in k:
+                parts.append(geo)
+            title = " ".join(parts)
             out.append([
                 "", a.month, label, day.strftime("%d.%m.%Y"), DAY_RU[DAY_CODES.index(d)],
                 f"{t:%H:%M} " + ("Киев" if a.tz == "Europe/Kyiv" else a.tz), pick["keyword"],
@@ -413,6 +421,11 @@ def cmd_check(a):
             break
     if not ok:
         issues.append(f"главный ключ «{a.keyword}» не найден в первом предложении")
+    if a.city:
+        forms = [f.strip().lower() for f in a.city.split("|") if f.strip()]
+        low_text = text.lower()
+        if not any(f in low_text for f in forms):
+            issues.append(f"нет города ({' / '.join(forms)}) в тексте — город в посте обязателен")
     if "?" not in first:
         notes.append("первое предложение не вопрос — по промпту хук должен быть вопросом о боли клиента")
     if re.search(r"(?:\+?\d[\s().-]?){7,}", text):
@@ -544,6 +557,10 @@ def main():
     s.add_argument("--week-offset", type=int, default=0, help="с какого номера считать недели (0 → «Неделя 1»)")
     s.add_argument("--time", required=True, help="время публикации по Киеву: 16:00 для США, 09:00 для Украины")
     s.add_argument("--tz", default="Europe/Kyiv", help="пояс, в котором задано время (по умолчанию Киев)")
+    s.add_argument("--city", default="",
+                   help="главный город: всегда в имени файла и заголовке картинки (напр. Київ). Для США не нужен — гео и есть город")
+    s.add_argument("--city-always", action="store_true",
+                   help="город + гео вместе (Киев: «київ-оболонь»). Ставь, когда --areas — районы одного города")
     s.add_argument("--areas", default="",
                    help="гео-ротация через ';': США — соседние города, Киев — районы рядом с точкой на карте")
     s.add_argument("--history", default="", help="файл: главные ключи прошлых постов по порядку, по одному в строке")
@@ -569,6 +586,7 @@ def main():
     s.add_argument("--file", required=True, help="файл с текстом поста (UTF-8)")
     s.add_argument("--keyword", required=True, help="главный ключ")
     s.add_argument("--extra", default="", help="доп. ключи через запятую")
+    s.add_argument("--city", default="", help="город обязателен: формы через |, напр. «Київ|Києві|Києва» или «Katy»")
     s.add_argument("--min", type=int, default=1000)
     s.add_argument("--max", type=int, default=1300)
     s.add_argument("--max-emoji", type=int, default=5)
