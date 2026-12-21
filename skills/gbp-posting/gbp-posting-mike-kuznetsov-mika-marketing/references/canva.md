@@ -52,9 +52,16 @@
 ## Выгрузка через Google Drive
 
 1. В редакторе дизайна справа вверху «Share» («Поделиться») → внизу меню «See all» («Показать все» / «…») → раздел «Save» («Сохранить») → «Google Drive» («Google Диск»).
-   Первый раз Canva попросит подключить Google Drive — это делает пользователь сам. Пока не подключено, переходи к запасному варианту ниже.
-2. Тип файла — JPG. «Select pages» — только эта страница (страница 2). Папка — «Google Drive — папка выгрузки» из настроек. Сохрани. Запомни время в UTC перед нажатием.
-3. Найди файл: `search_files`: `parentId = '<папка выгрузки>' and mimeType contains 'image/' and createdTime > '<время перед сохранением>'`, `orderBy: modifiedTime desc`. Если Canva сохранила не в эту папку — ищи тот же запрос без `parentId`.
+   Справа откроется панель «Google Drive». Серое окно по центру с «Username / Recent» — картинка-пример Canva, не настоящий Drive.
+   Если внизу панели кнопка «Connect to Google Drive» — Drive ещё не подключён. Подключает пользователь сам (аккаунт Google и «Разрешить»), пока не подключено — запасной вариант ниже.
+2. Заполни панель:
+   - **Format** — JPG (если JPG нет — PNG, скрипт `image` всё равно сделает JPG);
+   - **Choose Pages** — только страница с этим постом (страница 2);
+   - **Transparent background** — выключено;
+   - **File name** — имя из O без расширения (например, `dermatoloh-kyiv-obolon-post`);
+   - **Choose folder** — «Google Drive — папка выгрузки» из настроек. Если в настройках пусто — отметь «Create new folder in Google Drive instead» (Canva создаст папку «From Canva») и запиши её в настройки после сохранения.
+   Нажми «Save» / «Сохранить». Запомни время в UTC перед нажатием.
+3. Найди файл по имени: `search_files`: `title contains '<имя из O без расширения>' and mimeType contains 'image/' and createdTime > '<время перед сохранением>'`, `orderBy: modifiedTime desc`. Не нашёлся — тот же запрос по папке выгрузки без имени.
 4. `download_file_content(fileId, _save_result_to_file=true)` →
    `python3 -I <skill>/scripts/gbp_tools.py image --in <файл> --out /home/claude/gbp/<slug>/<имя из O>`
    Файл нужен именно в папке `/home/claude/...`: оттуда его можно загрузить в форму поста.
