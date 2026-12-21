@@ -319,11 +319,13 @@ def cmd_plan(a):
 
             button = "Learn more" if slot_no % 2 == 0 else "Call now"
             fname = make_filename(pick["keyword"], geo, lang=a.lang)
+            # заголовок на картинке: ключ + гео этого поста (гео чередуется и на картинке, и в тексте)
+            title = pick["keyword"] if (not geo or norm(geo) in k) else f"{pick['keyword']} {geo}"
             out.append([
                 "", a.month, label, day.strftime("%d.%m.%Y"), DAY_RU[DAY_CODES.index(d)],
-                f"{t:%H:%M} ({a.tz})", pick["keyword"],
+                f"{t:%H:%M} " + ("Киев" if a.tz == "Europe/Kyiv" else a.tz), pick["keyword"],
                 pick["volume"] if pick["volume"] is not None else "-", tier, "", geo, "", button, "",
-                fname, "", "", "", "", "План", "",
+                fname, title, "", "", "", "План", "",
             ])
             prev = pick
             slot_no += 1
@@ -350,6 +352,7 @@ def cmd_plan(a):
 def cmd_slots(a):
     tz = ZoneInfo(a.tz)
     viewer = ZoneInfo(a.viewer_tz)
+    form = ZoneInfo(a.form_tz) if a.form_tz else None
     now = datetime.now(ZoneInfo("UTC")) if not a.now else \
         datetime.fromisoformat(a.now).astimezone(ZoneInfo("UTC"))
     if a.dates:
@@ -358,14 +361,17 @@ def cmd_slots(a):
         monday = week_monday(parse_date(a.week) if a.week else now.astimezone(tz).date())
         dates = [monday + timedelta(days=DAY_CODES.index(d)) for d in parse_days(a.days, a.per_week)]
     t = parse_time(a.time)
-    print(f"Сейчас у бизнеса: {now.astimezone(tz):%a %d.%m.%Y %H:%M} ({a.tz}); "
-          f"у тебя: {now.astimezone(viewer):%H:%M} ({a.viewer_tz})")
+    print(f"Сейчас: {now.astimezone(tz):%a %d.%m.%Y %H:%M} ({a.tz}); "
+          f"у пользователя {now.astimezone(viewer):%H:%M} ({a.viewer_tz})"
+          + (f"; у бизнеса {now.astimezone(form):%H:%M} ({a.form_tz})" if form else ""))
     for d in dates:
         slot = datetime.combine(d, t, tzinfo=tz)
         st = slot_status(slot, now, a.lead)
         what = "ЗАПЛАНИРОВАТЬ" if st == "schedule" else \
             f"ПУБЛИКОВАТЬ СРАЗУ (время прошло или до него меньше {a.lead} мин)"
-        print(f"{DAY_RU[d.weekday()]} {d:%d.%m.%Y} {t:%H:%M} {a.tz} | у тебя {slot.astimezone(viewer):%d.%m %H:%M} | "
+        form_part = f" | у бизнеса {slot.astimezone(form):%d.%m %H:%M}" if form else ""
+        print(f"{DAY_RU[d.weekday()]} {d:%d.%m.%Y} {t:%H:%M} {a.tz}{form_part} | "
+              f"у пользователя {slot.astimezone(viewer):%d.%m %H:%M} | "
               f"UTC {slot.astimezone(ZoneInfo('UTC')):%d.%m %H:%M} | {what}")
 
 
@@ -516,9 +522,10 @@ def main():
     s.add_argument("--days", default="", help="свои дни: mon,wed,fri")
     s.add_argument("--weeks", type=int, default=4)
     s.add_argument("--week-offset", type=int, default=0, help="с какого номера считать недели (0 → «Неделя 1»)")
-    s.add_argument("--time", required=True, help="время публикации у бизнеса, напр. 16:00 или 09:00")
-    s.add_argument("--tz", required=True, help="часовой пояс бизнеса, напр. America/Chicago, Europe/Kyiv")
-    s.add_argument("--areas", default="", help="города/районы для гео-ротации через ';'")
+    s.add_argument("--time", required=True, help="время публикации по Киеву: 16:00 для США, 09:00 для Украины")
+    s.add_argument("--tz", default="Europe/Kyiv", help="пояс, в котором задано время (по умолчанию Киев)")
+    s.add_argument("--areas", default="",
+                   help="гео-ротация через ';': США — соседние города, Киев — районы рядом с точкой на карте")
     s.add_argument("--history", default="", help="файл: главные ключи прошлых постов по порядку, по одному в строке")
     s.add_argument("--mix", default="", help="свой микс, напр. 'СЧ:60,ВЧ:40'")
     s.add_argument("--lang", default="auto", help="транслит имён файлов: uk / ru / auto")
@@ -526,8 +533,9 @@ def main():
     s.set_defaults(func=cmd_plan)
 
     s = sub.add_parser("slots", help="запланировать или публиковать сразу")
-    s.add_argument("--tz", required=True)
-    s.add_argument("--time", required=True)
+    s.add_argument("--tz", default="Europe/Kyiv", help="в каком поясе задано время (по умолчанию Киев)")
+    s.add_argument("--time", required=True, help="16:00 для США, 09:00 для Украины — по Киеву")
+    s.add_argument("--form-tz", default="", help="пояс бизнеса, напр. America/Chicago — покажет время у бизнеса")
     s.add_argument("--week", default="", help="любая дата недели (по умолчанию текущая неделя бизнеса)")
     s.add_argument("--dates", default="", help="конкретные даты через запятую вместо недели")
     s.add_argument("--per-week", type=int, default=5)
