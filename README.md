@@ -8,3 +8,4 @@
 | --- | --- | --- |
 | Mika Ads – реклама Meta | [skills/mika-ads](skills/mika-ads) | 8 скиллов: от анализа лендинга и конкурентов до сборки кампаний и отчетов |
 | SEO и GEO | [skills/seo-geo](skills/seo-geo) | Проверка и продвижение сайта в Google, Bing и в ответах ИИ |
+| GBP-постинг | [skills/gbp-posting](skills/gbp-posting) | План постинга в Google Карты по ключам, посты на неделю, картинки в Canva, публикация после «ок» |
