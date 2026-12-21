@@ -62,7 +62,7 @@ def cmd_check(a):
 def cmd_utm(a):
     parts = urlsplit(a.url if "://" in a.url else "https://" + a.url)
     q = [(k, v) for k, v in parse_qsl(parts.query) if not k.startswith("utm_")]
-    q += [("utm_source", "google"), ("utm_medium", "organic"), ("utm_campaign", a.campaign)]
+    q += [("utm_source", "map"), ("utm_medium", "organic"), ("utm_campaign", a.campaign)]
     print(urlunsplit((parts.scheme, parts.netloc, parts.path or "/", urlencode(q), "")))
 
 
@@ -113,7 +113,7 @@ def main():
     s.set_defaults(func=cmd_check)
     s = sub.add_parser("utm", help="ссылка на сайт с UTM")
     s.add_argument("url")
-    s.add_argument("--campaign", default="gbp")
+    s.add_argument("--campaign", default="gbp_profile")
     s.set_defaults(func=cmd_utm)
     s = sub.add_parser("nap", help="сравнение NAP")
     s.add_argument("--csv", required=True)

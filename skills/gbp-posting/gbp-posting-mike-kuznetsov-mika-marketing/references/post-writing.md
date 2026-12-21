@@ -48,7 +48,7 @@
 - Ограничения из «Заметки» проекта (например, у PRO-FIX: «lowest prices», «100% guaranteed», «any repair in one visit»).
 
 ### 4. Кнопка и ссылка → колонки M, N
-Кнопки чередуются: Learn more → URL страницы из N (страница услуги или города, не главная); Call now → без ссылки. Если в N пусто и подходящей страницы нет — Call now.
+Кнопки чередуются: Learn more → URL из N (страница услуги или города, для лендинга — сам лендинг) с UTM-меткой `utm_source=map&utm_medium=organic&utm_campaign=gbp_post`; Call now → без ссылки. Сайта нет совсем — Call now.
 
 ## Уникальность
 

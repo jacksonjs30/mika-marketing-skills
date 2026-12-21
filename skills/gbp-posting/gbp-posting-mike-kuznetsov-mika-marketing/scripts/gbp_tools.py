@@ -6,6 +6,7 @@
   plan      - каркас плана на 4 недели (один месяц цикла): даты, время, главный ключ, гео, кнопка, имя файла
   slots     - что делать с постами недели прямо сейчас: запланировать или публиковать сразу
   check     - проверить текст поста: длина, ключ в первом предложении, телефоны, ссылки, штампы
+  utm       - ссылка кнопки с UTM-меткой (одна для всех проектов: utm_source=map)
   filename  - имя файла картинки по ключу (латиница, через дефис)
   image     - сохранить картинку из Google Drive (base64 / JSON-ответ) или файла в JPG без метаданных
 
@@ -441,6 +442,21 @@ def cmd_check(a):
     sys.exit(1 if issues else 0)
 
 
+UTM_PARAMS = [("utm_source", "map"), ("utm_medium", "organic"), ("utm_campaign", "gbp_post")]
+
+
+def add_utm(url: str) -> str:
+    from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
+    parts = urlsplit(url if "://" in url else "https://" + url)
+    q = [(k, v) for k, v in parse_qsl(parts.query) if not k.startswith("utm_")] + UTM_PARAMS
+    return urlunsplit((parts.scheme, parts.netloc, parts.path or "/", urlencode(q), parts.fragment))
+
+
+def cmd_utm(a):
+    for u in a.urls:
+        print(add_utm(u))
+
+
 def cmd_filename(a):
     print(make_filename(a.keyword, a.city or "", a.suffix, a.ext, a.lang, a.n))
 
@@ -557,6 +573,10 @@ def main():
     s.add_argument("--max", type=int, default=1300)
     s.add_argument("--max-emoji", type=int, default=5)
     s.set_defaults(func=cmd_check)
+
+    s = sub.add_parser("utm", help="ссылка кнопки с UTM-меткой")
+    s.add_argument("urls", nargs="+")
+    s.set_defaults(func=cmd_utm)
 
     s = sub.add_parser("filename", help="имя файла картинки")
     s.add_argument("keyword")
